@@ -227,10 +227,6 @@ export default function ExpenseManagement({
       setReceiptError('Enter an expense amount greater than zero.');
       return;
     }
-    if (!form.description.trim()) {
-      setReceiptError('Add a short description of the expense.');
-      return;
-    }
     if (form.mainCategory === 'Ministries' && !form.subcategory) {
       setReceiptError('Choose a ministry category.');
       return;
@@ -255,11 +251,19 @@ export default function ExpenseManagement({
         subcategory: form.subcategory || '',
         submittedBy: user?.displayName || user?.email || 'Church app user',
         submittedByUid: user?.uid || '',
+        status: canReviewExpenses ? 'approved' : 'pending',
+        ...(canReviewExpenses ? {
+          reviewedBy: String(user?.email || user?.displayName || 'Finance reviewer').slice(0, 120),
+          reviewedAt: serverTimestamp(),
+        } : {}),
         ...receipt,
       });
       resetForm();
-      setActionMessage({ type: 'success', text: 'Expense submitted. It is pending finance review.' });
-      showToast('Expense submitted for review');
+      setActionMessage({
+        type: 'success',
+        text: canReviewExpenses ? 'Expense recorded and approved.' : 'Expense submitted. It is pending finance review.',
+      });
+      showToast(canReviewExpenses ? 'Expense recorded' : 'Expense submitted for review');
     } catch (error) {
       console.error('[ExpenseManagement] Expense submission failed:', error);
       setActionMessage({ type: 'error', text: error.message || 'Expense could not be submitted. Please try again.' });
@@ -626,8 +630,10 @@ export default function ExpenseManagement({
             <div className="sticky top-0 z-10 flex items-start justify-between border-b border-stone-100 bg-white/95 p-4 backdrop-blur sm:p-6">
               <div>
                 <p className="text-xs font-bold uppercase tracking-[0.16em] text-teal-700">Lifegate Finance</p>
-                <h2 className="mt-1 text-xl font-bold text-stone-900">Expense submission</h2>
-                <p className="mt-1 text-sm text-stone-500">Submit an expense for finance review.</p>
+                <h2 className="mt-1 text-xl font-bold text-stone-900">{canReviewExpenses ? 'Record expense' : 'Expense submission'}</h2>
+                <p className="mt-1 text-sm text-stone-500">
+                  {canReviewExpenses ? 'Record an expense directly in the financial records.' : 'Submit an expense for finance review.'}
+                </p>
               </div>
               <button
                 type="button"
@@ -679,8 +685,8 @@ export default function ExpenseManagement({
                 </FormField>
               </div>
 
-              <FormField label="Description">
-                <textarea required maxLength={500} rows={3} value={form.description} onChange={(event) => updateForm('description', event.target.value)} placeholder="What was purchased or paid for?" className={`${inputClass} min-h-24 resize-y`} />
+              <FormField label="Description (optional)">
+                <textarea maxLength={500} rows={3} value={form.description} onChange={(event) => updateForm('description', event.target.value)} placeholder="What was purchased or paid for?" className={`${inputClass} min-h-24 resize-y`} />
               </FormField>
 
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">

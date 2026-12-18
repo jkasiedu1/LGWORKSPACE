@@ -321,7 +321,7 @@ export async function deleteDonation(donationId, donationData, actorEmail) {
 export async function createExpense(expense) {
   const payload = {
     ...expense,
-    status: 'pending',
+    status: expense.status === 'approved' ? 'approved' : 'pending',
   };
   if (!db) return { id: Date.now(), ...payload };
 

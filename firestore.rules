@@ -496,7 +496,6 @@ service cloud.firestore {
         && request.resource.data.subcategory is string
         && request.resource.data.subcategory.size() <= 100
         && request.resource.data.description is string
-        && request.resource.data.description.size() > 0
         && request.resource.data.description.size() <= 500
         && request.resource.data.submittedBy is string
         && request.resource.data.submittedBy.size() <= 120
@@ -514,9 +513,12 @@ service cloud.firestore {
             && request.resource.data.reviewedBy is string
             && request.resource.data.reviewedBy.size() <= 120
             && request.resource.data.reviewedAt == request.time
-            && request.resource.data.sourceIntakeId is string
-            && request.resource.data.sourceIntakeId.size() > 0
-            && request.resource.data.sourceIntakeId.size() <= 128
+            && (!('sourceIntakeId' in request.resource.data.keys())
+              || (
+                request.resource.data.sourceIntakeId is string
+                && request.resource.data.sourceIntakeId.size() > 0
+                && request.resource.data.sourceIntakeId.size() <= 128
+              ))
           )
         )
         && request.resource.data.createdAt == request.time
