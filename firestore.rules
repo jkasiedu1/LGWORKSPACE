@@ -552,7 +552,7 @@ service cloud.firestore {
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
           'status', 'reviewedBy', 'reviewedAt', 'reviewNote', 'updatedAt'
         ]);
-      allow delete: if false;
+      allow delete: if isAuthenticated() && canWrite();
     }
 
     match /songs/{songId} {

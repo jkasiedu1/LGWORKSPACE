@@ -329,6 +329,12 @@ export async function createExpense(expense) {
   return { id: docRef.id, ...payload };
 }
 
+export async function deleteExpense(expenseId) {
+  if (!expenseId) throw new Error('A valid expense is required.');
+  if (!db) return;
+  await withRetry(() => deleteDoc(doc(db, 'expenses', expenseId)));
+}
+
 export async function createPublicExpenseIntakeSubmission(submission) {
   const payload = {
     submitterName: String(submission.submitterName || '').trim(),

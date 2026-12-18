@@ -9,6 +9,7 @@ import { useAuth } from '../hooks/useAuth';
 import {
   approvePublicExpenseIntakeSubmission,
   createExpense,
+  deleteExpense,
   deletePublicExpenseIntakeSubmission,
   rejectPublicExpenseIntakeSubmission,
   saveFinanceExpenseCategories,
@@ -101,6 +102,7 @@ export default function ExpenseManagement({
   const [shareLink, setShareLink] = useState('');
   const [reviewingId, setReviewingId] = useState('');
   const [reviewingIntakeId, setReviewingIntakeId] = useState('');
+  const [deletingExpenseId, setDeletingExpenseId] = useState('');
   const [receiptError, setReceiptError] = useState('');
   const [actionMessage, setActionMessage] = useState(null);
 
@@ -311,6 +313,22 @@ export default function ExpenseManagement({
       showToast('Could not update expense status');
     } finally {
       setReviewingId('');
+    }
+  };
+
+  const deleteRecordedExpense = async (expense) => {
+    if (!window.confirm('Delete this expense permanently? This cannot be undone.')) return;
+    setDeletingExpenseId(expense.id);
+    try {
+      await deleteExpense(expense.id);
+      setActionMessage({ type: 'success', text: 'Expense deleted.' });
+      showToast('Expense deleted');
+    } catch (error) {
+      console.error('[ExpenseManagement] Expense delete failed:', error);
+      setActionMessage({ type: 'error', text: error.message || 'Could not delete this expense.' });
+      showToast('Could not delete expense');
+    } finally {
+      setDeletingExpenseId('');
     }
   };
 
@@ -616,6 +634,17 @@ export default function ExpenseManagement({
                         <X size={15} /> Reject
                       </button>
                     </>
+                  )}
+                  {canReviewExpenses && (
+                    <button
+                      type="button"
+                      disabled={deletingExpenseId === expense.id}
+                      onClick={() => deleteRecordedExpense(expense)}
+                      className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-rose-200 px-3 text-sm font-semibold text-rose-700 hover:bg-rose-50 disabled:opacity-60"
+                    >
+                      {deletingExpenseId === expense.id ? <Loader2 className="animate-spin" size={15} /> : <Trash2 size={15} />}
+                      Delete
+                    </button>
                   )}
                 </div>
               </article>
